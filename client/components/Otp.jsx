@@ -90,7 +90,7 @@ const Otp = ({ setShowOtp }) => {
       let response;
       if (otpObject.type === "REGISTER") {
         response = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/verifyOtp?username=${username}&password=${password}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/verifyOtp?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
           dataToSend
         );
       } else if (otpObject.type === "FORGOT_PASSWORD") {

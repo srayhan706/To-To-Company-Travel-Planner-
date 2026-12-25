@@ -5,57 +5,69 @@ import styles from "./Navbar.module.css";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useGlobals } from "@/contexts/Globals";
 import { useRouter } from "next/navigation";
 import Toast from "@/components/Toast";
+
+// Pages visitors can see without signing in
+const PUBLIC_PATHS = ["/", "/about", "/contact", "/services", "/auth", "/admin"];
 
 export default function Navbar() {
   const pathname = usePathname();
   const { toastRef, toastMessage, setToastMessage } = useGlobals();
   const router = useRouter();
   const [user, setUser] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const tokenVerified = useRef(false);
 
   useEffect(() => {
-    const verifyJwt = async () => {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/verifyJwtToken`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-          if (response.status === 200) {
-            return;
-          }
-        } catch (error) {
-          console.log("Error:", error);
-          if (error.response && error.response.status === 401) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("role");
-            if (pathname !== "/auth") {
-              setToastMessage("Please sign in to continue");
-            }
-            router.push("/auth");
-          }
-        }
-      } else {
-        if (pathname !== "/auth") {
-          setToastMessage("Please sign in to continue");
-        }
+    const isPublic = PUBLIC_PATHS.includes(pathname);
+
+    const signOutAndRedirect = () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      setLoggedIn(false);
+      setUser("");
+      if (!isPublic) {
+        setToastMessage("Please sign in to continue");
         router.push("/auth");
       }
     };
 
-    verifyJwt(); // Call the function here
-    const role = localStorage.getItem("role");
-    setUser(role);
-  }, []); // Include dependencies
+    const verifyJwt = async (token) => {
+      try {
+        await axios.get(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/verifyJwtToken`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        tokenVerified.current = true;
+      } catch (error) {
+        console.log("Error:", error);
+        if (error.response && error.response.status === 401) {
+          signOutAndRedirect();
+        }
+      }
+    };
+
+    // Runs on every navigation, since the navbar stays mounted across pages
+    const token = localStorage.getItem("token");
+    if (!token) {
+      signOutAndRedirect();
+      return;
+    }
+
+    setLoggedIn(true);
+    setUser(localStorage.getItem("role"));
+    if (!tokenVerified.current) {
+      verifyJwt(token);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (toastMessage !== "") {
@@ -131,9 +143,10 @@ export default function Navbar() {
           onClick={() => {
             localStorage.removeItem("token");
             localStorage.removeItem("role");
+            tokenVerified.current = false;
           }}
         >
-          <Link href="/auth">Sign Out</Link>
+          <Link href="/auth">{loggedIn ? "Sign Out" : "Sign In"}</Link>
         </li>
       </ul>
     </nav>
