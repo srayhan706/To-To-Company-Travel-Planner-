@@ -1,6 +1,6 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 COPY . .
-RUN mvn clean package -DskipTests
+RUN mvn -B -s settings.xml clean package -DskipTests
 
 FROM eclipse-temurin:17-jre
 COPY --from=build /target/travelApp-0.0.1-SNAPSHOT.jar travelApp-0.0.1-SNAPSHOT.jar
