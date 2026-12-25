@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentServiceAdapter implements PaymentService {
 
-    @Value("${stripe.secret-key}")
+    @Value("${stripe.secret-key:}")
     String stripeSecretKey;
 
     @Value("${client.url}")
@@ -19,6 +19,11 @@ public class PaymentServiceAdapter implements PaymentService {
 
     @Override
     public String createPaymentLink(double amount) throws StripeException {
+        // No Stripe key configured: skip payment and send the user straight to the success page
+        if (stripeSecretKey == null || stripeSecretKey.isBlank()) {
+            return clientUrl + "/services/accommodation";
+        }
+
         Stripe.apiKey = stripeSecretKey;
 
         SessionCreateParams params = SessionCreateParams.builder()
