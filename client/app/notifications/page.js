@@ -17,6 +17,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { jwtDecode } from "jwt-decode";
+import { useGlobals } from "@/contexts/Globals";
 
 const page = ({ className, ...props }) => {
   const [notifications, setNotifications] = useState([]);
