@@ -21,7 +21,6 @@ public class Notification {
     @JoinColumn(name = "user_id") // Foreign key mapping
     private User user;
 
-    @Lob
     @Column(length = 512)
     private String description;
     private Timestamp timestamp;

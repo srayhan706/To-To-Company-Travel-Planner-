@@ -19,7 +19,6 @@ public class HotelDocument {
     @JoinColumn(name = "hotel_id")
     private Hotel hotel;
 
-    @Lob
-    @Column(name = "data", columnDefinition = "LONGBLOB")
+    @Column(name = "data", columnDefinition = "bytea")
     private byte[] data;
 }

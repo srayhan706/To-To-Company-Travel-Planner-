@@ -30,8 +30,7 @@ public class User implements UserDetails {
     protected Timestamp regDate;
     protected String gender;
     protected Integer age;
-    @Lob
-    @Column(name = "profile_pic", columnDefinition = "LONGBLOB")
+    @Column(name = "profile_pic", columnDefinition = "bytea")
     protected byte[] profilePic;
 
     @Override

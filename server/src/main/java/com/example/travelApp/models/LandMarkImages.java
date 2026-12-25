@@ -19,7 +19,6 @@ public class LandMarkImages {
     @JoinColumn(name = "land_mark_id")
     private LandMark landMark;
 
-    @Lob
-    @Column(name = "data", columnDefinition = "LONGBLOB")
+    @Column(name = "data", columnDefinition = "bytea")
     private byte[] data;
 }

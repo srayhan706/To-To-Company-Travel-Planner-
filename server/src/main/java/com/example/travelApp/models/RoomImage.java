@@ -19,7 +19,6 @@ public class RoomImage {
     @JoinColumn(name = "hotel_room_id")
     private HotelRoom hotelRoom;
 
-    @Lob
-    @Column(name = "data", columnDefinition = "LONGBLOB")
+    @Column(name = "data", columnDefinition = "bytea")
     private byte[] data;
 }

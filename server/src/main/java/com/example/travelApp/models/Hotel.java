@@ -26,7 +26,6 @@ public class Hotel {
     private String mobile;
     private Timestamp regDate;
 
-    @Lob
-    @Column(name = "image", columnDefinition = "LONGBLOB")
+    @Column(name = "image", columnDefinition = "bytea")
     protected byte[] image;
 }

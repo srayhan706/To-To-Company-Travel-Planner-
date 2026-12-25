@@ -19,8 +19,7 @@ public class ChatFile {
     @JoinColumn(name = "chat_id")
     private Chat chat;
 
-    @Lob
-    @Column(name = "data", columnDefinition = "LONGBLOB")
+    @Column(name = "data", columnDefinition = "bytea")
     private byte[] data;
 
     private String fileType;
