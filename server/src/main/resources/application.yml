@@ -11,6 +11,11 @@ spring:
         username: ${SPRING_DATASOURCE_USERNAME}
         password: ${SPRING_DATASOURCE_PASSWORD}
         driver-class-name: org.postgresql.Driver
+        # Neon closes idle connections, so don't keep stale ones around in the pool
+        hikari:
+            minimum-idle: 0
+            idle-timeout: 60000
+            max-lifetime: 240000
     jpa:
         hibernate:
             ddl-auto: update
